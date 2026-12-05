@@ -1,6 +1,15 @@
-// Your implementation.
-// Listen on port 8082 and broadcast each incoming message to every connected client.
-// Use CommonJS. The server instance must be named wss.
+const WebSocket = require('ws');
 
-// eslint-disable-next-line no-undef
+const wss = new WebSocket.Server({ port: 8082 });
+
+wss.on('connection', (socket) => {
+  socket.on('message', (message) => {
+    for (const client of wss.clients) {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(message.toString());
+      }
+    }
+  });
+});
+
 module.exports = wss;
